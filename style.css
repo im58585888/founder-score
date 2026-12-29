@@ -43,3 +43,11 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,3.3vw,44px);letter-spacing:-1.7px;li
 .face.fZM img{transform:scale(1.45);transform-origin:32% 25%}
 .face.fCBRS img{transform:scale(1.4);transform-origin:48% 12%}
 .face.fAPO img{transform-origin:100% 5%}.face.fZM img{transform-origin:8% 28%}.face.fCBRS img{transform-origin:7% 7%}
+.face img+i{display:none}.face i{font-style:normal}
+.face.fICE img{object-position:7% 50%;transform:scale(1.55);transform-origin:40% 26%}
+.face.fAXON img{object-position:38% 45%;transform:scale(1.5);transform-origin:40% 38%}
+.face.fPLTR img{transform:scale(3.85);transform-origin:39% 17%}
+.face.fMPWR img{transform:scale(1.68);transform-origin:40% 34%}
+.face.fRBRK img{transform:scale(1.65);transform-origin:55% 16%}
+.face.fTOST img,.face.fCRWV img{object-position:62% 45%}
+.face.fSTLD img{object-position:50% 20%}
