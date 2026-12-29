@@ -82,6 +82,34 @@ function showIndex(n){
  }
 }
 
+function recordHTML(c){
+ const x=c.illustration
+ return `<article class="caseItem"><div class=sub>${c.kind}　/　${c.speaker}</div><h3>${c.title}　<span class=mint>${c.status}</span></h3><p>${c.observation}</p>
+ ${x?`<div class="signalBox"><b>Illustrative case · ${x.total}/100 · Excluded from index</b><div class=statstrip>${list(x.parts,(v,i)=>stat(v+' / '+[40,25,20,15][i],['Outcome','Timing','Scale','Persistence'][i]))}</div><p>${x.note}</p></div>`:''}
+ <div class=caseSources>${list(c.records,([label,u])=>ext(u,label))}</div></article>`
+}
+function trackPanel(v){
+ return v.cases?.length?panel('Commitment record',list(v.cases,recordHTML)+'<a class="more mint" href="#ledger">All reviewed cases →</a>'):''
+}
+function ledgerPage(){
+ const entries=universe.flatMap(r=>archive[r.ticker].researchReview.cases.map(c=>({r,c})))
+ const reports=universe.map(r=>archive[r.ticker].researchReview).filter(v=>v.companyCase)
+ main.innerHTML=title('Review · 29 Dec 2026','Commitment record','Follow each forecast from the original statement to the reported outcome. Company guidance and personal commitments are assessed separately.','<a class=btn href="#review">Score review →</a>')+
+ `<div class="panel pad statstrip">${stat(entries.length,'Cases')}${stat(reports.length,'Guidance speakers checked')}${stat(entries.filter(x=>x.c.status==='Open').length,'Open cases')}</div>
+ <div class="tools filterCases"><label for=caseType>Show</label><select id=caseType><option value=all>All cases</option><option value=founder>Founder statements</option><option value=open>Open cases</option><option value=company>Company guidance</option></select><span class=dim id=caseCount></span></div>
+ <div id=caseRows></div>`+panel('Quarterly guidance attribution',`<p>These names come from the transcript labels. Each target was communicated by someone other than the selected founder. No founder score is awarded.</p><div class=scroll><table><thead><tr><th>Issuer</th><th>Speaker</th><th>Guidance date</th><th>Period</th><th>Metric · USD M</th><th>Target</th><th>Actual</th></tr></thead><tbody>${list(reports,v=>{
+ const c=v.companyCase,a=c.attribution
+ return `<tr><td><a class=mint href="#holding/${v.ticker}">${v.ticker}</a></td><td>${a.speaker}</td><td>${ext(a.source,a.date)}</td><td>${c.period}</td><td>${c.metric}</td><td>${fmt(c.lower)}${c.upper===c.lower?'':'–'+fmt(c.upper)}</td><td>${ext(c.records[1][2],fmt(c.result))}</td></tr>`
+ })}</tbody></table></div>`)
+ function update(){
+ const key=$('#caseType').value
+ const subset=entries.filter(({c})=>key==='all'||(key==='open'?c.status==='Open':key==='company'?c.kind==='Company guidance':c.kind!=='Company guidance'))
+ $('#caseCount').textContent=subset.length+' cases'
+ $('#caseRows').innerHTML=list(subset,({r,c})=>`<section class="panel pad block"><a class=mint href="${r.route}">${r.ticker} · ${r.company} →</a>${recordHTML(c)}</section>`)
+ }
+ $('#caseType').onchange=update;update()
+}
+
 const evidenceRule=()=>panel('How to read the working scores',`<p>The 0–100 signals help identify cases for investigation. They have zero weight in the approved Founder Score. A dash means no numerical judgment. Call indicates a dated excerpt in the company profile. Unresolved commitments stay open.</p>
 <p><b>Technical thesis</b> · Editorial assessment of the business capability discussed on a founder call. 65–75 indicates integration of established tools, 80–85 a differentiated platform, and 90–95 specialized engineering. A mention links the topic to the speaker. It cannot prove authorship.</p>
 <p><b>Strategy</b> · Up to 50 points for the share of annual revenue increases and 50 for compound revenue growth from 0% to 25%. The window uses available fiscal years and includes acquisitions.</p>
@@ -92,7 +120,7 @@ const evidenceRule=()=>panel('How to read the working scores',`<p>The 0–100 si
 function workingScores(){
  const rows=universe.map(r=>archive[r.ticker].researchReview)
  main.innerHTML=title('Evidence ledger　 /　 29 Dec 2026','Score review','Company-level research signals · Unapproved · No aggregate ranking','<a class=btn href="#index">Selection audit →</a>')+
- `<section class="panel pad"><div class=statstrip>${stat(rows.length,'Company files')}${stat(rows.filter(r=>r.mentions.length).length,'Founder call matches')}${stat(rows.filter(r=>r.companyCase).length,'Quarterly checks')}${stat(series.qualified.length,'Index eligible')}</div><p>Follow a ticker to the dated evidence. Values below are working signals, not personal ratings. The 20% delivery column shows the company result against its own guidance.</p></section>
+ `<section class="panel pad"><div class=statstrip>${stat(rows.length,'Company files')}${stat(rows.filter(r=>r.mentions.length).length,'Founder call matches')}${stat(rows.filter(r=>r.companyCase).length,'Quarterly checks')}${stat(series.qualified.length,'Index eligible')}</div><a class="more mint" href="#ledger">Check statements and guidance speakers →</a><p>Follow a ticker to the dated evidence. Values below are working signals, not personal ratings. The 20% delivery column shows the company result against its own guidance.</p></section>
  <section class="panel scroll block"><table><thead><tr><th>Company</th><th>Founder</th>${list(['Tech','Strategy','Delivery','Capital','Innovation','Leadership','Adaptability','Alignment'],(m,i)=>'<th>'+m+'<br>'+weights[i]+'%</th>')}</tr></thead><tbody>${list(rows,r=>`<tr><td><a class=mint href="#holding/${r.ticker}">${r.ticker} ↗</a></td><td>${r.founder}</td>${list(r.signals,(x,i)=>'<td>'+(i===2&&r.companyCase?(r.companyCase.result<r.companyCase.lower?'Below':r.companyCase.result>r.companyCase.upper?'Above':'Within'):x.draft??(x.excerpt?'Call':'—'))+'</td>')}</tr>`)}</tbody></table></section>`+evidenceRule()
 }
 function signal(r,i){
@@ -122,7 +150,7 @@ function dossier(r){
  const v=archive[r.ticker]
  if(!v)return ''
  const {annual,calls,authority,delivery}=v
- return casePanel(v.researchReview)+panel('Decision authority',`<p>${authority.scope}</p><p>${ext(authority.url,'SEC record')} · Reviewed ${authority.checked}</p>${credit(r)}`)+
+ return trackPanel(v.researchReview)+casePanel(v.researchReview)+panel('Decision authority',`<p>${authority.scope}</p><p>${ext(authority.url,'SEC record')} · Reviewed ${authority.checked}</p>${credit(r)}`)+
  (delivery.length?panel('Guidance vs. outcome',list(delivery,d=>`<h3>${d.period} · ${d.label} (${d.unit})</h3><p>${ext(d.target,'Company target')}　${fmt(d.lower)}${d.upper!==d.lower?' – '+fmt(d.upper):''}　 →　 ${ext(d.actual,'Reported')}　${fmt(d.result)}</p><p>${d.result>d.upper?'Above target':d.result<d.lower?'Below target':'Within target'} for the period. Personal responsibility and sustained delivery remain open.</p>`)):'')+
  panel('Financial history',`<p>USD millions · Fiscal year ending · ${ext(v.annualSource,'Stock Analysis')} · ${annual.length} of 5 years available</p><div class=scroll><table><thead><tr><th>Period end</th><th>Revenue</th><th>Operating profit</th><th>Net income</th><th>Operating cash flow</th><th>Free cash flow</th></tr></thead><tbody>${list(annual,a=>`<tr><td>${a.end}</td>${list(['revenue','operating','income','ocf','fcf'],k=>'<td>'+fmt(a[k])+'</td>')}</tr>`)}</tbody></table></div>`)+
  panel('Calls & appearances',`<p>Source links through 28 Dec 2026. Speaker attribution requires transcript review. Some sources require access.</p>${calls.length?'<details><summary>'+calls.length+' indexed events</summary><div class=meetingList>'+list(calls,([date,label,url])=>'<p>'+date+'　'+ext(url,label)+'</p>')+'</div></details>':'<p>No matching events indexed yet.</p>'}`)
@@ -138,7 +166,7 @@ function connect(){
 function casePanel(v){
  const c=v.companyCase
  if(!c)return ''
- return panel('Quarterly guidance check',`<div class=sub>${c.metric} · ${c.unit} · ${c.period}</div><div class=statstrip>${stat(c.lower===c.upper?fmt(c.lower):fmt(c.lower)+' – '+fmt(c.upper),'Target')}${stat(fmt(c.result),'Reported')}${stat(fmt(c.following),'Next quarter')}</div><p>${c.scope}</p>${list(c.records,([dt,label,u])=>'<p>'+dt+'　'+ext(u,label)+'</p>')}`)
+ return panel('Quarterly guidance check',`<div class=sub>${c.metric} · ${c.unit} · ${c.period}</div><div class=statstrip>${stat(c.lower===c.upper?fmt(c.lower):fmt(c.lower)+' – '+fmt(c.upper),'Target')}${stat(fmt(c.result),'Reported')}${stat(fmt(c.following),'Next quarter')}</div><p>Guidance speaker · ${c.attribution.speaker} · ${c.attribution.date} (transcript label)</p><p>${c.scope}</p>${list(c.records,([dt,label,u])=>'<p>'+dt+'　'+ext(u,label)+'</p>')}`)
 }
 
 const $=s=>document.querySelector(s),main=$('main'),list=(a,f)=>a.map(f).join('')
@@ -157,6 +185,7 @@ function home(){
  `<section class=podium>${list(universe.slice(0,3),(r,i)=>`<a class="card leader" style="--glow:${['#1c5b4c','#284a76','#583c36'][i]}" href="${r.route}">${portrait(r,'heroPhoto')}<div class=sub>0${i+1}　 /　 ${r.ticker}</div><div><h2>${r.name}</h2><span class=dim>${r.company} · ${r.role}</span></div><div class=row><b class=big>${usd(r.ff)}</b><span class=sub>Float cap ↗</span></div></a>`)}</section>
  <a class="panel researchLink" href="#index"><span>Founder Score 20　·　20 equal positions　·　Semiannual review</span><b>Explore the index →</b></a>
  <a class="panel researchLink" href="#review"><span>50 companies　·　Eight dimensions　·　Quarterly guidance checks</span><b>Score review →</b></a>
+ <a class="panel researchLink" href="#ledger"><span>Commitment record　·　Forecasts, speakers and outcomes</span><b>Check cases →</b></a>
  <div class="row heading"><h2>Research notes</h2><span class=dim>10 source records</span></div>
  <section class="panel notes">${list(story,r=>`<a class="row pad" href="${r.route}"><b>${r.ticker}</b><div><h3>${r.events[0][0]}</h3><p>${r.events[r.ticker==='NVDA'?1:r.events.length-1][3]}</p></div><span class=mint>↗</span></a>`)}</section>
  <div class="row heading"><h2>Largest by float cap</h2><a class=mint href="#companies">See all →</a></div>${table(universe.slice(0,10))}
@@ -226,7 +255,7 @@ function about(){
 }
 function render(){
  const page=location.hash.split('/')[0]||'#home',r=pool.find(x=>x.route===location.hash)
- if(r)profile(r);else ({'#companies':directory,'#index':indexPage,'#compare':comparison,'#methodology':methodology,'#about':about,'#connect':connect,'#credits':credits,'#review':workingScores}[page]||home)()
+ if(r)profile(r);else ({'#companies':directory,'#index':indexPage,'#compare':comparison,'#methodology':methodology,'#about':about,'#connect':connect,'#credits':credits,'#ledger':ledgerPage,'#review':workingScores}[page]||home)()
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash===(r?'#companies':page)))
  document.title=(r?.name||$('h1').textContent)+' · Founder Score'
  scrollTo(0,0)
