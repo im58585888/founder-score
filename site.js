@@ -153,12 +153,14 @@ function profile(r){
  panel('Leadership & attribution',`<p>${r.name} · ${r.role} · ${ext(r.source,'Leadership record')}</p><p>Role and operating mandate are subject to review. Beneficial holdings may include shared voting control, trusts and exercisable rights.</p>${list(related,x=>`<a class="more mint" href="${x.route}">Also leads ${x.company} →</a>`)}`)+
  dossier(r)+
  (r.events.length?panel(r.events[0][0],list(r.events,([,when,label,body,url])=>`<div class=event><div class=sub>${when}</div>${ext(url,label)}<p>${body}</p></div>`)):'')+
+ (r.ticker==='TSLA'?panel('Worked example · Model 3',`<p>Historical illustration outside the current five-year file. Corporate case only. No points enter the founder rating.</p><div class=statstrip>${stat('40 / 40','Eventual attainment')}${stat('0 / 25','On time')}</div><p>5,031 units in seven days cleared the 5,000 target in Q2 2018. The original deadline was December 2017.</p><div class=statstrip>${stat('Open / 20','Commercial scale')}${stat('0 / 15','Sustained rate')}</div><p>Production alone cannot establish sell-through or economics. The following quarter averaged about 4,300 per week excluding planned shutdowns. With scale unresolved, the case remains incomplete.</p>`):'')+
  panel('Evidence review',`<p>An approved execution score and at least 80% verified weight are required. Open a dimension to see its evidence requirements.</p>${dimensions(r)}<a class="mint more" href="#methodology">Review methodology →</a>`)
 }
 function dimensions(r){
  return list(metrics,(m,i)=>{
+ const lead=archive[r?.ticker]?.review[i]
  const x=r?.assessments.filter(a=>a.metric===i).sort((a,b)=>b.published.localeCompare(a.published)||b.version-a.version)[0]
- return `<details><summary>${m} · ${weights[i]}% ${r?' · '+(x?.score??'Pending'):''}</summary><h3>${rubric[i][0]}</h3><p>${rubric[i][1]}</p><p>${rubric[i][2]}</p>${x?`<p>${x.rationale} · ${x.published}</p>${list(x.sources,(u,j)=>ext(u,'Source '+(j+1)))}`:''}</details>`
+ return `<details><summary>${m} · ${weights[i]}% ${r?' · '+(x?.score??'Pending'):''}</summary>${lead?`<p><b>Research lead · unscored</b><br>${lead.note}</p>${list(lead.sources,(u,k)=>ext(u,"Record "+(k+1))+"　")}`:""}<h3>${rubric[i][0]}</h3><p>${rubric[i][1]}</p><p>${rubric[i][2]}</p>${x?`<p>${x.rationale} · ${x.published}</p>${list(x.sources,(u,j)=>ext(u,'Source '+(j+1)))}`:''}</details>`
  })
 }
 function comparison(){
@@ -191,7 +193,7 @@ function render(){
  const page=location.hash.split('/')[0]||'#home',r=pool.find(x=>x.route===location.hash)
  if(r)profile(r);else ({'#companies':directory,'#index':indexPage,'#compare':comparison,'#methodology':methodology,'#about':about,'#connect':connect,'#credits':credits}[page]||home)()
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash===(r?'#companies':page)))
- document.title=$('h1').textContent+' · Founder Score'
+ document.title=(r?.name||$('h1').textContent)+' · Founder Score'
  scrollTo(0,0)
 }
 onhashchange=render;render()

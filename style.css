@@ -36,3 +36,10 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,3.3vw,44px);letter-spacing:-1.7px;li
 .meetingList{max-height:350px;overflow:auto}
 @media(max-width:660px){.headshot{display:grid;margin-bottom:12px}.mini{float:none;display:grid;margin-bottom:5px}.bar nav{overflow-x:auto}footer .row{flex-wrap:wrap}}
 .face.fMETA img{object-position:88% 0;transform:scale(2.55);transform-origin:81% 0}.heroPhoto.fMETA img{object-position:90% 0;transform-origin:80% 0}
+.face:is(.fCRWD,.fCRM,.fBLK,.fNET,.fRKLB,.fBX) img{object-position:50% 0}
+.face.fAPO img{transform:scale(1.55);transform-origin:88% 5%}
+.face.fRBLX img{transform:scale(1.55);transform-origin:46% 5%}
+.face.fMSTR img{transform:scale(1.45);transform-origin:50% 5%}
+.face.fZM img{transform:scale(1.45);transform-origin:32% 25%}
+.face.fCBRS img{transform:scale(1.4);transform-origin:48% 12%}
+.face.fAPO img{transform-origin:100% 5%}.face.fZM img{transform-origin:8% 28%}.face.fCBRS img{transform-origin:7% 7%}
