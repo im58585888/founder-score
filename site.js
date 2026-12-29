@@ -78,6 +78,35 @@ function showIndex(n){
  }
 }
 
+function portrait(r,cls){
+ const p=portraits[r.ticker]
+ return `<span aria-hidden="true" class="face ${cls} f${r.ticker}">${p?`<img alt="" src="${p.src}">`:r.name.split(' ').map(x=>x[0]).slice(0,2).join('')}</span>`
+}
+function credit(r){
+ const p=portraits[r.ticker]
+ return p?`<p>${ext(p.file,r.name)} · ${p.author} · ${ext(p.license,p.label)}</p>`:''
+}
+function credits(){
+ main.innerHTML=title('Wikimedia Commons','Portrait credits','Resized, cropped and displayed in grayscale. Each photo retains its linked license. Shared founders use the same portrait.')+panel('Authors & licenses',list(pool.filter(r=>r.ticker!=='SPCX'),credit))
+}
+function dossier(r){
+ const v=archive[r.ticker]
+ if(!v)return ''
+ const {annual,calls,authority,delivery}=v
+ return panel('Decision authority',`<p>${authority.scope}</p><p>${ext(authority.url,'SEC record')} · Reviewed ${authority.checked}</p>${credit(r)}`)+
+ (delivery.length?panel('Guidance vs. outcome',list(delivery,d=>`<h3>${d.period} · ${d.label} (${d.unit})</h3><p>${ext(d.target,'Company target')}　${fmt(d.lower)}${d.upper!==d.lower?' – '+fmt(d.upper):''}　 →　 ${ext(d.actual,'Reported')}　${fmt(d.result)}</p><p>${d.result>d.upper?'Above target':d.result<d.lower?'Below target':'Within target'} for the period. Personal responsibility and sustained delivery remain open.</p>`)):'')+
+ panel('Financial history',`<p>USD millions · Fiscal year ending · ${ext(v.annualSource,'Stock Analysis')} · ${annual.length} of 5 years available</p><div class=scroll><table><thead><tr><th>Period end</th><th>Revenue</th><th>Operating profit</th><th>Net income</th><th>Operating cash flow</th><th>Free cash flow</th></tr></thead><tbody>${list(annual,a=>`<tr><td>${a.end}</td>${list(['revenue','operating','income','ocf','fcf'],k=>'<td>'+fmt(a[k])+'</td>')}</tr>`)}</tbody></table></div>`)+
+ panel('Calls & appearances',`<p>Source links through 28 Dec 2026. Speaker attribution requires transcript review. Some sources require access.</p>${calls.length?'<details><summary>'+calls.length+' indexed events</summary><div class=meetingList>'+list(calls,([date,label,url])=>'<p>'+date+'　'+ext(url,label)+'</p>')+'</div></details>':'<p>No matching events indexed yet.</p>'}`)
+}
+function connect(){
+ const endpoint='https://yxktmlywzsiqsoyeegir.supabase.co/functions/v1/founder-score-mcp'
+ main.innerHTML=title('Developer access','Founder Score MCP','Explore the public research snapshot in ChatGPT or Claude. Read-only · Streamable HTTP · No sign-in to this server.')+
+ panel('Server URL',`<p style="overflow-wrap:anywhere"><code>${endpoint}</code></p><button class=btn id=copyEndpoint>Copy URL</button><p>In ChatGPT developer mode, create an app. In Claude, add a custom connector. Use the URL above with no authentication. Availability depends on your plan and workspace settings.</p>`)+
+ panel('Try a question','<p>Compare NVIDIA and Tesla guidance with reported results. Cite the original documents and flag anything we cannot attribute to the founder.</p><p>List the latest earnings calls for META with links.</p>')+
+ panel('Public tools','<p>search · fetch · founder_profile · founder_meetings · founder_universe · founder_score_20</p><p>Research only. The screen is provisional. No accounts, trading or private data access.</p><a href="research.json" class=mint>View public JSON ↗</a>')
+ $('#copyEndpoint').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(endpoint);b.textContent='Copied'}catch{b.textContent='Select the URL above to copy'}}
+}
+
 const $=s=>document.querySelector(s),main=$('main'),list=(a,f)=>a.map(f).join('')
 const fmt=n=>n?.toLocaleString('en-US')??'—'
 const kicker=s=>'<div class=kicker>'+s+'</div>'
@@ -91,7 +120,7 @@ const story=universe.filter(r=>r.events.length)
 const selectLink=r=>`<a class=btn href="#compare/${r.ticker}/${r.ticker==='NVDA'?'META':'NVDA'}">Compare →</a>`
 function home(){
  main.innerHTML=title('US equities　 /　 28 Dec 2026','Founder-Led 50','Explore 50 companies led by 49 founders. Ranked by estimated free-float market value.','<a class=btn href="#companies">Explore all 50 →</a>')+
- `<section class=podium>${list(universe.slice(0,3),(r,i)=>`<a class="card leader" style="--glow:${['#1c5b4c','#284a76','#583c36'][i]}" href="${r.route}"><div class=ghost>${r.ticker}</div><div class=sub>0${i+1}　 /　 ${r.ticker}</div><div><h2>${r.name}</h2><span class=dim>${r.company} · ${r.role}</span></div><div class=row><b class=big>${usd(r.ff)}</b><span class=sub>Float cap ↗</span></div></a>`)}</section>
+ `<section class=podium>${list(universe.slice(0,3),(r,i)=>`<a class="card leader" style="--glow:${['#1c5b4c','#284a76','#583c36'][i]}" href="${r.route}">${portrait(r,'heroPhoto')}<div class=sub>0${i+1}　 /　 ${r.ticker}</div><div><h2>${r.name}</h2><span class=dim>${r.company} · ${r.role}</span></div><div class=row><b class=big>${usd(r.ff)}</b><span class=sub>Float cap ↗</span></div></a>`)}</section>
  <a class="panel researchLink" href="#index"><span>Founder Score 20　·　20 equal positions　·　Semiannual review</span><b>Explore the index →</b></a>
  <div class="row heading"><h2>Research notes</h2><span class=dim>10 source records</span></div>
  <section class="panel notes">${list(story,r=>`<a class="row pad" href="${r.route}"><b>${r.ticker}</b><div><h3>${r.events[0][0]}</h3><p>${r.events[r.ticker==='NVDA'?1:r.events.length-1][3]}</p></div><span class=mint>↗</span></a>`)}</section>
@@ -100,7 +129,7 @@ function home(){
 }
 function table(rows){
  return `<section class="panel records"><div class="record caption"><span>Rank</span><span>Issuer · Float cap</span><span>Founder · Role</span><span>Ownership</span><span>Shares / units</span><span>As of</span><span>Score</span></div>
- ${list(rows,r=>`<a class=record href="${r.route}"><span class=dim>#${pool.indexOf(r)+1}</span><span><b>${r.company}</b><span class=sub>${r.ticker} · ${usd(r.ff)}</span></span><span>${r.name}<span class=sub>${r.role}</span></span><span class=mint>${r.percent||'—'}<span class=sub>${r.basis||'Pending'}</span></span><span>${fmt(r.shares)}</span><span class=dim>${r.date||'—'}</span><span>${rating(r,valuationDate).score?.toFixed(1)??'NR'}</span></a>`)||'<div class=pad>No matches. <button class=mint onclick="directory()">Reset filters</button></div>'}</section>`
+ ${list(rows,r=>`<a class=record href="${r.route}"><span class=dim>#${pool.indexOf(r)+1}</span><span><b>${r.company}</b><span class=sub>${r.ticker} · ${usd(r.ff)}</span></span><span>${portrait(r,'mini')}${r.name}<span class=sub>${r.role}</span></span><span class=mint>${r.percent||'—'}<span class=sub>${r.basis||'Pending'}</span></span><span>${fmt(r.shares)}</span><span class=dim>${r.date||'—'}</span><span>${rating(r,valuationDate).score?.toFixed(1)??'NR'}</span></a>`)||'<div class=pad>No matches. <button class=mint onclick="directory()">Reset filters</button></div>'}</section>`
 }
 function directory(){
  main.innerHTML=title('Provisional universe　 /　 28 Dec 2026','Founder-Led 50','One operating representative per company. Select any row to inspect its sources.','<button class=btn id=download>Export CSV ↓</button>')+
@@ -118,10 +147,11 @@ function directory(){
 }
 function profile(r){
  const a=rating(r,valuationDate),related=universe.filter(v=>v.name===r.name&&v!==r)
- main.innerHTML='<a href="#companies" class=back>←　Founder-Led 50</a>'+title(r.company+'　 /　 '+r.ticker,r.name,r.role+' · '+(a.score===null?'Formal rating pending':'Score '+a.score.toFixed(1))+' · '+a.coverage+'% verified weight',selectLink(r))+
+ main.innerHTML='<a href="#companies" class=back>←　Founder-Led 50</a>'+title(r.company+'　 /　 '+r.ticker,portrait(r,'headshot')+r.name,r.role+' · '+(a.score===null?'Formal rating pending':'Score '+a.score.toFixed(1))+' · '+a.coverage+'% verified weight',selectLink(r))+
  `<div class=grid>${panel('Reported ownership',r.url?`<div class=statstrip>${stat(r.percent,r.basis)}${stat(fmt(r.shares),r.basis==='Partnership units'?'Units':'Shares')}</div><p>As of ${r.date} · ${sec(r)}</p><p>${r.detail}</p>`:'<p>No matched disclosure yet. Unknown ownership is not zero.</p>')}
  ${panel('Market snapshot',`<div class=statstrip>${stat(usd(r.ff),'Estimated float cap')}${stat(usd(r.liquid),'Daily liquidity proxy')}</div><p>$${r.close.toFixed(2)} close × ${fmt(r.float)} float shares</p><p>20-day average volume · ${fmt(r.volume)} shares</p><p>28 Dec 2026 · ${ext(r.market,'Stock Analysis')}</p>`)}</div>`+
  panel('Leadership & attribution',`<p>${r.name} · ${r.role} · ${ext(r.source,'Leadership record')}</p><p>Role and operating mandate are subject to review. Beneficial holdings may include shared voting control, trusts and exercisable rights.</p>${list(related,x=>`<a class="more mint" href="${x.route}">Also leads ${x.company} →</a>`)}`)+
+ dossier(r)+
  (r.events.length?panel(r.events[0][0],list(r.events,([,when,label,body,url])=>`<div class=event><div class=sub>${when}</div>${ext(url,label)}<p>${body}</p></div>`)):'')+
  panel('Evidence review',`<p>An approved execution score and at least 80% verified weight are required. Open a dimension to see its evidence requirements.</p>${dimensions(r)}<a class="mint more" href="#methodology">Review methodology →</a>`)
 }
@@ -159,7 +189,7 @@ function about(){
 }
 function render(){
  const page=location.hash.split('/')[0]||'#home',r=pool.find(x=>x.route===location.hash)
- if(r)profile(r);else ({'#companies':directory,'#index':indexPage,'#compare':comparison,'#methodology':methodology,'#about':about}[page]||home)()
+ if(r)profile(r);else ({'#companies':directory,'#index':indexPage,'#compare':comparison,'#methodology':methodology,'#about':about,'#connect':connect,'#credits':credits}[page]||home)()
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash===(r?'#companies':page)))
  document.title=$('h1').textContent+' · Founder Score'
  scrollTo(0,0)
