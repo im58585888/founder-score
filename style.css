@@ -72,3 +72,6 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,3.3vw,44px);letter-spacing:-1.7px;li
 .scorePanel p{font-size:14px}.scoreParts p{font-variant-numeric:tabular-nums}
 @media(min-width:801px){.records .record{grid-template-columns:55px 1.25fr 1.25fr 1fr 1fr minmax(86px,.85fr) 80px}.scoreCell,.record.caption span:last-child{text-align:right}}
 @media(max-width:800px){.scoreBox{grid-template-columns:1fr;gap:8px}.scoreValue{font-size:48px}.record span.scoreCell:nth-child(7):before{content:'Draft · ';font-size:12px}.scoreCell small{margin-top:3px}}
+.jumpFactor{color:inherit;text-align:left;font:inherit;cursor:pointer;padding:0;border:none;background:none}
+.jumpFactor:hover,.jumpFactor:focus-visible{color:#6be6c4;text-decoration:underline}
+.scorePanel .scoreParts{min-width:0}

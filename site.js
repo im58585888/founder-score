@@ -82,13 +82,13 @@ function showIndex(n){
  }
 }
 
-const signalNames=['Technical thesis','Strategy · sales growth','Delivery','Capital · cash flow','Innovation','Leadership','Adaptability','Alignment · EPS growth']
+const signalNames=['Technical thesis','Strategy · sales growth','Delivery','Capital allocation','Innovation','Leadership','Adaptability','Alignment · EPS']
 function preliminaryOf(r){return archive[r?.ticker]?.preliminary}
 function scoreLabel(r){return preliminaryOf(r)?.score?.toFixed(1)??'—'}
 function byScore(a,b){return preliminaryOf(b).score-preliminaryOf(a).score||b.ff-a.ff}
 function shortScore(r){
  const p=preliminaryOf(r)
- return p?`<span class=scoreCell><b>${scoreLabel(r)}</b><small>${p.weight}% used</small></span>`:'<span>—</span>'
+ return p?`<span class=scoreCell><b>${scoreLabel(r)}</b><small>${p.count}/8 scored</small></span>`:'<span>—</span>'
 }
 function scoreBreakdown(r){
  const p=preliminaryOf(r)
@@ -96,10 +96,10 @@ function scoreBreakdown(r){
  const rows=archive[r.ticker].researchReview.signals.filter(x=>x.draft!==null)
  return `<section class="panel pad block scorePanel"><div class=scoreBox>
  <div>${kicker('Preliminary Founder Score')}<div class=scoreValue>${scoreLabel(r)}<small> / 100</small></div>
- <b>${p.weight}% of model weight used</b><p>${p.count} of 8 dimensions · ${p.asOf}</p></div>
- <div class=scoreParts>${list(rows,x=>`<div><span>${signalNames[metrics.indexOf(x.metric)]||x.metric} · ${x.weight}%</span><b>${x.draft.toFixed(1)}</b><progress max="100" value="${x.draft}" aria-label="${x.metric}"></progress></div>`)}
+ <b>${p.count} of 8 dimensions scored</b><p>${p.asOf} · Editorial estimate</p><p>Previous partial score · ${archive[r.ticker].researchReview.previousScore.toFixed(1)}<br>Coverage changed, so the two scores are not directly comparable.</p></div>
+ <div class=scoreParts>${list(rows,x=>`<div><button class=jumpFactor data-factor="${metrics.indexOf(x.metric)}">${signalNames[metrics.indexOf(x.metric)]||x.metric} · ${x.weight}% ↘</button><b>${x.draft.toFixed(1)}</b><progress max="100" value="${x.draft}" aria-label="${x.metric}"></progress></div>`)}
  <p>(${rows.map(x=>x.draft.toFixed(1)+' × '+x.weight).join(' + ')}) ÷ ${p.weight} = <b class=mint>${scoreLabel(r)}</b></p></div></div>
- <p>Missing dimensions are excluded. Company financials and editorial assessments are provisional. ${rating(r,valuationDate).coverage}% of index weight is verified. Execution remains unverified. This score cannot qualify a company for the index.</p>
+ <p>All eight estimates contribute to the score. Company results and management participation are indirect evidence. The separate index review remains open.</p>
  <a href="#review" class=mint>Compare all 50 scores →</a></section>`
 }
 
@@ -131,24 +131,26 @@ function ledgerPage(){
  $('#caseType').onchange=update;update()
 }
 
-const evidenceRule=()=>panel('How preliminary scores work',`<p>The preliminary Founder Score is the weighted mean of available draft signals. Divide the sum of each signal times its original weight by the total weight used. Round once to one decimal place. A measured zero counts. Missing dimensions are excluded. Compare firms with similar coverage and business models. These preliminary scores never enter the index. A dash means no numerical judgment. Call indicates a dated excerpt in the company profile. Unresolved commitments stay open.</p>
-<p><b>Technical thesis</b> · Editorial assessment of the business capability discussed on a founder call. 65–75 indicates integration of established tools, 80–85 a differentiated platform, and 90–95 specialized engineering. A mention links the topic to the speaker. It cannot prove authorship.</p>
-<p><b>Strategy</b> · Up to 50 points for the share of annual revenue increases and 50 for compound revenue growth from 0% to 25%. The window uses available fiscal years and includes acquisitions.</p>
-<p><b>Delivery</b> · Compare the prior quarter’s guidance to the subsequent result in identical units. Show the next quarter separately. A range is met anywhere inside it. Rounded values near the boundary need source reconciliation. These are company observations. They never substitute for a founder commitment.</p>
-<p><b>Capital</b> · Up to 50 for the fraction of years with positive free cash flow and 50 for the latest free cash flow margin from 0% to 20%. Certain financial and treasury businesses are excluded.</p>
-<p><b>Alignment</b> · EPS growth from −10% to +25% scales linearly from 0 to 100. Exclude nonpositive starting EPS and negative ending EPS. Check dilution, extraordinary gains and voting differences before attributing results. All linear functions are capped at their endpoints.</p>
-<p>Innovation, leadership and course corrections need paired decision and outcome evidence. Financial results alone do not resolve those dimensions.</p>`)
+const evidenceRule=()=>panel('Eight-factor preliminary score · 30 Dec 2026',`<p>Multiply each score by its original percentage weight, sum and divide by 100. Round the total once to one decimal. All 50 company files now include eight estimates. Earlier partial scores used different denominators. A change between editions does not establish a performance change.</p>
+<p><b>Technical competence · 15%</b>　Editorial judgment on the demonstrated capability. Integration of existing tools generally earns 65–75, differentiated platforms 80–85 and specialized engineering 90–95. Product results do not establish individual authorship.</p>
+<p><b>Strategic vision · 15%</b>　Up to 50 points for the share of fiscal years showing revenue growth and 50 for annualized revenue growth scaled from 0% to 25%. Includes acquisitions.</p>
+<p><b>Execution · 20%</b>　Where a quarterly issuer target is matched, award 80 if the lower bound was met, otherwise 50. Add 5 for exceeding the upper bound and 5 if the following quarter also clears the original floor. This tests one company outcome, not a personal promise. Elsewhere, use the completed milestones described on each profile. Open targets earn no credit.</p>
+<p><b>Capital allocation · 15%</b>　Up to 50 points each for the share of positive free cash flow years and latest free cash flow margin scaled from 0% to 20%. For financial and treasury businesses, use 60 times the fraction of profitable years plus 40 times the fraction of rising net income intervals. These are proxies for allocation quality.</p>
+<p><b>Innovation · 10% and adaptability · 10%</b>　Review product adoption and response to change separately. For these and milestone-based execution, 60–65 indicates mixed outcomes or a response without measured impact, 70–75 implementation, 80–85 observable commercial uptake, and 90 demonstrated scale. Within each band, broader evidence supports the higher value. These are editorial assessments.</p>
+<p><b>Leadership · 10%</b>　For up to six recent calls, start at 55 and add 5 per substantive appearance by the most frequent other executive, capped at four. Add 5 for another executive on at least three calls. A qualifying appearance requires at least 100 words and business discussion. This narrow proxy cannot measure succession, retention or culture. For Anthropic, two announced senior hires support a limited editorial estimate of 65.</p>
+<p><b>Alignment · 5%</b>　With a positive starting EPS and nonnegative endpoint, scale annual EPS growth from −10% to +25% across 0–100. A move from losses to nonnegative EPS receives 75. For continuing losses use 50 + 25 × change in EPS ÷ larger absolute loss. Cap linear scales at their endpoints. Voting rights and dilution need separate review.</p>
+<p>These thresholds are research choices, not calibrated predictors. No preliminary score passes into the formal portfolio. The original execution case rubric below is reserved for independently checked personal commitments.</p>`)
 function workingScores(){
  const rows=[...universe].sort(byScore).map(r=>archive[r.ticker].researchReview)
- main.innerHTML=title('Evidence ledger　 /　 29 Dec 2026','Score review','Preliminary Founder Scores · Highest first · Ties shown by float cap','<a class=btn href="#index">Selection audit →</a>')+
- `<section class="panel pad"><div class=statstrip>${stat(rows.length,'Company files')}${stat(rows.filter(r=>r.mentions.length).length,'Founder call matches')}${stat(rows.filter(r=>r.companyCase).length,'Quarterly checks')}${stat(series.qualified.length,'Index eligible')}</div><a class="more mint" href="#ledger">Check statements and guidance speakers →</a><p>Follow a ticker to the dated evidence. Values below are working signals, not personal ratings. The 20% delivery column shows the company result against its own guidance.</p></section>
- <section class="panel scroll block"><table><thead><tr><th>Company</th><th>Score / 100</th><th>Weight used</th><th>Founder</th>${list(['Tech','Strategy','Delivery','Capital','Innovation','Leadership','Adaptability','Alignment'],(m,i)=>'<th>'+m+'<br>'+weights[i]+'%</th>')}</tr></thead><tbody>${list(rows,r=>`<tr><td><a class=mint href="#holding/${r.ticker}">${r.ticker} ↗</a></td><td class=mint><b>${scoreLabel(r)}</b></td><td>${preliminaryOf(r).weight}%</td><td>${r.founder}</td>${list(r.signals,(x,i)=>'<td>'+(i===2&&r.companyCase?(r.companyCase.result<r.companyCase.lower?'Below':r.companyCase.result>r.companyCase.upper?'Above':'Within'):x.draft??(x.excerpt?'Call':'—'))+'</td>')}</tr>`)}</tbody></table></section>`+evidenceRule()
+ main.innerHTML=title('Evidence ledger　 /　 30 Dec 2026','Score review','Preliminary Founder Scores · Highest first · Ties shown by float cap','<a class=btn href="#index">Selection audit →</a>')+
+ `<section class="panel pad"><div class=statstrip>${stat(rows.length,'Company files')}${stat(rows.filter(r=>r.mentions.length).length,'Founder call matches')}${stat(rows.filter(r=>r.companyCase).length,'Quarterly checks')}${stat(series.qualified.length,'Index eligible')}</div><a class="more mint" href="#ledger">Check statements and guidance speakers →</a><p>Follow a ticker to the dated evidence. Values below are working signals, not personal ratings. Delivery uses an issuer outcome or assessed milestone. See each profile for the basis.</p></section>
+ <section class="panel scroll block"><table><thead><tr><th>Company</th><th>Score / 100</th><th>Founder</th>${list(['Tech','Strategy','Delivery','Capital','Innovation','Leadership','Adaptability','Alignment'],(m,i)=>'<th>'+m+'<br>'+weights[i]+'%</th>')}</tr></thead><tbody>${list(rows,r=>`<tr><td><a class=mint href="#holding/${r.ticker}">${r.ticker} ↗</a></td><td class=mint><b>${scoreLabel(r)}</b></td><td>${r.founder}</td>${list(r.signals,(x,i)=>'<td>'+x.draft.toFixed(1)+'</td>')}</tr>`)}</tbody></table></section>`+evidenceRule()
 }
 function signal(r,i){
  const v=archive[r?.ticker]?.researchReview
  if(!v)return ''
  const s=v.signals[i]
- return `<p><b>${s.draft==null?'Open case':'Working signal · '+s.draft+' / 100'}</b><br>${s.excerpt?`<span class=sub>${s.speaker} · ${s.callDate} · Earnings call transcript</span>“${s.excerpt}”<br>`:''}${s.reason}</p>${i===0&&v.mentions.length?list(v.mentions,([d,n,u])=>'<p>'+d+'　'+ext(u,n)+'</p>'):list(s.sources,(u,k)=>ext(u,'Source '+(k+1))+'　')}`
+ return `<p><b>${s.basis+' · '+s.draft.toFixed(1)+' / 100'}</b><br>${s.excerpt?`<span class=sub>${s.speaker} · ${s.callDate} · Earnings call transcript</span>“${s.excerpt}”<br>`:''}${s.reason}</p>${i===0&&v.mentions.length?list(v.mentions,([d,n,u])=>'<p>'+d+'　'+ext(u,n)+'</p>'):list(s.sources,(u,k)=>ext(u,s.sourceDates[k]||'Source '+(k+1))+'　')}`
 }
 function selectionAudit(){
  const all=series.reviewed
@@ -202,31 +204,31 @@ const series=construct(universe,valuationDate)
 const story=universe.filter(r=>r.events.length)
 const selectLink=r=>`<a class=btn href="#compare/${r.ticker}/${r.ticker==='NVDA'?'META':'NVDA'}">Compare →</a>`
 function home(){
- main.innerHTML=title('US equities　 /　 28 Dec 2026','Founder-Led 50','Explore 50 companies led by 49 founders. Ordered by float cap. Preliminary scores use the available portion of each company’s eight-factor review.','<a class=btn href="#companies">Explore all 50 →</a>')+
- `<section class=podium>${list(universe.slice(0,3),(r,i)=>`<a class="card leader" style="--glow:${['#1c5b4c','#284a76','#583c36'][i]}" href="${r.route}">${portrait(r,'heroPhoto')}<div class=sub>0${i+1}　 /　 ${r.ticker}</div><div><h2>${r.name}</h2><span class=dim>${r.company} · ${r.role}</span></div><div class=row><b class=big>${scoreLabel(r)}<small class=scoreMax> / 100</small></b><span class="sub heroScore">Preliminary<br>${preliminaryOf(r).weight}% used ↗</span></div></a>`)}</section>
+ main.innerHTML=title('US equities　 /　 28 Dec 2026','Founder-Led 50','Explore 50 companies led by 49 founders. Ordered by float cap. All eight dimensions are scored using editorial estimates and company data.','<a class=btn href="#companies">Explore all 50 →</a>')+
+ `<section class=podium>${list(universe.slice(0,3),(r,i)=>`<a class="card leader" style="--glow:${['#1c5b4c','#284a76','#583c36'][i]}" href="${r.route}">${portrait(r,'heroPhoto')}<div class=sub>0${i+1}　 /　 ${r.ticker}</div><div><h2>${r.name}</h2><span class=dim>${r.company} · ${r.role}</span></div><div class=row><b class=big>${scoreLabel(r)}<small class=scoreMax> / 100</small></b><span class="sub heroScore">Preliminary<br>8/8 scored ↗</span></div></a>`)}</section>
  <a class="panel researchLink" href="#index"><span>Founder Score 20　·　20 equal positions　·　Semiannual review</span><b>Explore the index →</b></a>
  <a class="panel researchLink" href="#review"><span>50 companies　·　Eight dimensions　·　Quarterly guidance checks</span><b>Score review →</b></a>
  <a class="panel researchLink" href="#ledger"><span>Commitment record　·　Forecasts, speakers and outcomes</span><b>Check cases →</b></a>
  <div class="row heading"><h2>Research notes</h2><span class=dim>10 source records</span></div>
  <section class="panel notes">${list(story,r=>`<a class="row pad" href="${r.route}"><b>${r.ticker}</b><div><h3>${r.events[0][0]}</h3><p>${r.events[r.ticker==='NVDA'?1:r.events.length-1][3]}</p></div><span class=mint>↗</span></a>`)}</section>
  <div class="row heading"><h2>Largest by float cap</h2><a class=mint href="#companies">See all →</a></div>${table(universe.slice(0,10))}
- <p>Scores are preliminary. The percentage under each score shows how much of the model could be calculated.</p>`
+ <p>8/8 means all eight dimensions have an initial score. Index eligibility is assessed separately.</p>`
 }
 function table(rows,order="size"){
- const ranking=r=>order==="score"?1+universe.filter(x=>preliminaryOf(x).score>preliminaryOf(r).score).length:pool.indexOf(r)+1
- return `<section class="panel records"><div class="record caption"><span>${order==='score'?'Rank':'Size #'}</span><span>Issuer · Float cap</span><span>Founder · Role</span><span>Ownership</span><span>Shares / units</span><span>As of</span><span>Draft / 100</span></div>
+ const ranking=r=>order!=='size'?1+universe.filter(x=>preliminaryOf(x).score>preliminaryOf(r).score).length:pool.indexOf(r)+1
+ return `<section class="panel records"><div class="record caption"><span>${order!=='size'?'Rank':'Size #'}</span><span>Issuer · Float cap</span><span>Founder · Role</span><span>Ownership</span><span>Shares / units</span><span>As of</span><span>Draft / 100</span></div>
  ${list(rows,r=>`<a class=record href="${r.route}"><span class=dim>#${ranking(r)}</span><span><b>${r.company}</b><span class=sub>${r.ticker} · ${usd(r.ff)}</span></span><span>${portrait(r,'mini')}${r.name}<span class=sub>${r.role}</span></span><span class=mint>${r.percent||'—'}<span class=sub>${r.basis||'Pending'}</span></span><span>${fmt(r.shares)}</span><span class=dim>${r.date||'—'}</span>${shortScore(r)}</a>`)||'<div class=pad>No matches. <button class=mint onclick="directory()">Reset filters</button></div>'}</section>`
 }
 function directory(){
  main.innerHTML=title('Provisional universe　 /　 28 Dec 2026','Founder-Led 50','Preliminary Founder Scores out of 100. Select a row for the calculation and supporting evidence.','<button class=btn id=download>Export CSV ↓</button>')+
- panel('Reading the table','<a class=mint href="#review">View all eight research signals →</a><p>These 50 are the largest by estimated float cap among 55 researched candidates. Market coverage is incomplete and liquidity limits are open. Scores use the available weights only. A higher score based on fewer dimensions is less comparable. Equal scores share a rank. The other views show float-cap rank.</p><p>Ownership is dated and may cover one class or partnership units. Compare only like denominators. A reported percentage can differ from economic interest or voting power.</p>')+
- `<div class="tools universeTools"><h2>Coverage <span class=count></span></h2><input type=search aria-label="Search companies" placeholder="Founder, company or ticker"><select aria-label="Research filter"><option value=all>All 50 companies</option><option value=notes>With research notes</option><option value=class>Class-specific</option><option value=reserve>Below cutoff</option></select><select id=scoreOrder aria-label="Sort companies"><option value=score>Score · high to low</option><option value=size>Float cap · high to low</option><option value=weight>Coverage · high to low</option></select></div><div id=records></div>`
+ panel('Reading the table','<a class=mint href="#review">Review the eight scores →</a><p>These 50 are the largest by estimated float cap among 55 researched candidates. Market coverage is incomplete and liquidity limits are open. Each estimate includes eight dimensions. The methodology explains how company outcomes and editorial judgments are used. Equal scores share a rank. The other views show float-cap rank.</p><p>Ownership is dated and may cover one class or partnership units. Compare only like denominators. A reported percentage can differ from economic interest or voting power.</p>')+
+ `<div class="tools universeTools"><h2>Coverage <span class=count></span></h2><input type=search aria-label="Search companies" placeholder="Founder, company or ticker"><select aria-label="Research filter"><option value=all>All 50 companies</option><option value=notes>With research notes</option><option value=class>Class-specific</option><option value=reserve>Below cutoff</option></select><select id=scoreOrder aria-label="Sort companies"><option value=score>Score · high to low</option><option value=size>Float cap · high to low</option><option value=low>Score · low to high</option></select></div><div id=records></div>`
  function update(){
  const q=$('input').value.trim().toLowerCase(),filter=$('select').value
  const rows=(filter==='reserve'?pool.slice(50):universe).filter(r=>[r.name,r.company,r.ticker,r.role].join(' ').toLowerCase().includes(q)&&({all:true,notes:r.events.length,class:/only/.test(r.basis),reserve:true})[filter])
  const order=$('#scoreOrder').value
  $('#scoreOrder').disabled=filter==='reserve'
- if(filter!=='reserve'&&order!=='size')rows.sort(order==='score'?byScore:(a,b)=>preliminaryOf(b).weight-preliminaryOf(a).weight||byScore(a,b))
+ if(filter!=='reserve'&&order!=='size')rows.sort(order==='score'?byScore:(a,b)=>byScore(b,a))
  $('.count').textContent=rows.length
  $('#records').innerHTML=table(rows,filter==='reserve'?'size':order)
  $('#download').disabled=!rows.length
@@ -243,13 +245,12 @@ function profile(r){
  dossier(r)+
  (r.events.length?panel(r.events[0][0],list(r.events,([,when,label,body,url])=>`<div class=event><div class=sub>${when}</div>${ext(url,label)}<p>${body}</p></div>`)):'')+
  (r.ticker==='TSLA'?panel('Worked example · Model 3',`<p>Historical illustration outside the current five-year file. Corporate case only. No points enter the founder rating.</p><div class=statstrip>${stat('40 / 40','Eventual attainment')}${stat('0 / 25','On time')}</div><p>5,031 units in seven days cleared the 5,000 target in Q2 2018. The original deadline was December 2017.</p><div class=statstrip>${stat('Open / 20','Commercial scale')}${stat('0 / 15','Sustained rate')}</div><p>Production alone cannot establish sell-through or economics. The following quarter averaged about 4,300 per week excluding planned shutdowns. With scale unresolved, the case remains incomplete.</p>`):'')+
- panel('Evidence review',`<p>An approved execution score and at least 80% verified weight are required. Open a dimension to see its evidence requirements.</p>${dimensions(r)}<a class="mint more" href="#methodology">Review methodology →</a>`)
+ panel('Score evidence',`<p>An approved execution score and at least 80% verified weight are required. Open any dimension for its calculation, evidence and limitations.</p>${dimensions(r)}<a class="mint more" href="#methodology">Review methodology →</a>`)
 }
 function dimensions(r){
  return list(metrics,(m,i)=>{
- const lead=archive[r?.ticker]?.review[i]
  const x=r?.assessments.filter(a=>a.metric===i).sort((a,b)=>b.published.localeCompare(a.published)||b.version-a.version)[0]
- return `<details><summary>${m} · ${weights[i]}% ${r?' · '+(x?.score??(archive[r.ticker]?.researchReview.signals[i].draft!=null?'Draft '+archive[r.ticker].researchReview.signals[i].draft:'Open')):''}</summary>${signal(r,i)}${lead?`<p><b>Research lead · unscored</b><br>${lead.note}</p>${list(lead.sources,(u,k)=>ext(u,"Record "+(k+1))+"　")}`:""}<h3>${rubric[i][0]}</h3><p>${rubric[i][1]}</p><p>${rubric[i][2]}</p>${x?`<p>${x.rationale} · ${x.published}</p>${list(x.sources,(u,j)=>ext(u,'Source '+(j+1)))}`:''}</details>`
+ return `<details id="factor-${i}"><summary>${m} · ${weights[i]}% ${r?' · '+(x?.score??(archive[r.ticker]?.researchReview.signals[i].draft!=null?'Draft '+archive[r.ticker].researchReview.signals[i].draft:'Open')):''}</summary>${signal(r,i)}<h3>${rubric[i][0]}</h3><p>${rubric[i][1]}</p><p>${rubric[i][2]}</p>${x?`<p>${x.rationale} · ${x.published}</p>${list(x.sources,(u,j)=>ext(u,'Source '+(j+1)))}`:''}</details>`
  })
 }
 function comparison(){
@@ -265,11 +266,11 @@ function comparison(){
  if($('#add'))$('#add').onclick=()=>go([...rows,choices[0]].map(r=>r.ticker))
 }
 function methodology(){
- main.innerHTML=title('Research handbook　 /　 Version 1.2','Methodology','Follow the evidence from the original decision to the portfolio review.')+
+ main.innerHTML=title('Research handbook　 /　 Preliminary v2','Methodology','Follow the evidence from the original decision to the portfolio review.')+
  panel('01　Founder-led screening','<p>Review one living founder per US-listed company. Prefer the CEO, then a chair with documented responsibility for strategic decisions. Former leaders and honorary titles are excluded. Check company and SEC records for operating authority. A founder’s other businesses receive separate assessments.</p><p>Estimate float cap from closing price times reported float. Estimate daily liquidity from that price times average volume over 20 sessions. Rounded vendor float and share-class treatment can affect ordering. Minimum size and liquidity thresholds have yet to be set.</p>')+
  panel('02　Eight dimensions',dimensions())+evidenceRule()+
  panel('03　Case review','<p>Save the source, speaker, publication date, original target and deadline. Compare like units and record missed targets. Interviews inform context. Reconcile earnings calls with filings and product milestones. Count each event once. No early credit for promises still outstanding.</p><p>For execution, evaluate outcome (40 points), timing (25), commercial scale (20) and sustained delivery (15). A single production peak cannot establish sustained output. Document uncertainty and require a second review for contested attribution.</p><a href="#holding/TSLA" class="more mint">Read the Tesla case →</a>')+
- panel('04　Evidence and scoring','<p>Proposed rubric: average the five latest resolved material cases per dimension. A reviewer must approve the dimension and its evidence. Preserve dated revisions. The index requires at least 80% verified weight including execution. Missing dimensions remain unrated.</p><div class=math>Score = Σ (approved score × weight) ÷ Σ approved weights</div><p>Partial-coverage normalization is provisional. Do not assign a zero for missing evidence. Only information published by the cutoff is eligible. Public preliminary scores use draft indicators. They remain separate from verified scores.</p>')+
+ panel('04　Evidence and scoring','<p>Proposed rubric: average the five latest resolved material cases per dimension. A reviewer must approve the dimension and its evidence. Preserve dated revisions. The index requires at least 80% verified weight including execution. Missing dimensions remain unrated.</p><div class=math>Score = Σ (approved score × weight) ÷ Σ approved weights</div><p>For verified index scores, normalize approved weights only. Never assign a zero to an unresolved commitment. Only information published by the cutoff is eligible. Public preliminary scores use draft indicators. They remain separate from verified scores.</p>')+
  panel('05　Portfolio review','<p>Rank the 50 eligible issuers by approved score. Select 20 at 5% each and review every six months. Monitor combined exposures by founder. A tie at the selection boundary requires resolution before publication. Preserve the portfolio and source vintages for each period.</p><p>Compare against QQQ, FDRTR and an equal-weight size control from the same universe. Align trading costs and dates for the two custom portfolios. No retrospective selections based on current ranks.</p><a class="more mint" href="#index">Explore Founder Score 20 →</a>')
 }
 function about(){
@@ -282,6 +283,10 @@ function render(){
  const page=location.hash.split('/')[0]||'#home',r=pool.find(x=>x.route===location.hash)
  if(r)profile(r);else ({'#companies':directory,'#index':indexPage,'#compare':comparison,'#methodology':methodology,'#about':about,'#connect':connect,'#credits':credits,'#ledger':ledgerPage,'#review':workingScores}[page]||home)()
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash===(r?'#companies':page)))
+ if(r)main.querySelectorAll('.jumpFactor').forEach(b=>b.onclick=()=>{
+ const detail=document.getElementById('factor-'+b.dataset.factor)
+ detail.open=true;detail.querySelector('summary').focus({preventScroll:true});detail.scrollIntoView({block:'center'})
+ })
  document.title=(r?.name||$('h1').textContent)+' · Founder Score'
  scrollTo(0,0)
 }
